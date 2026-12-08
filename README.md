@@ -42,8 +42,40 @@ Then enable GitHub Pages: Settings → Pages → Source → **GitHub Actions**.
 
 Users are identified via Firebase Anonymous Auth. The credential is persisted in `localStorage`, so the same browser automatically rejoins as the same user after a refresh. Clearing site data or switching browsers creates a new identity.
 
+## Local read-only admin panel
+
+With dependencies installed and `.env` configured as above, run:
+
+```bash
+npm run admin
+```
+
+Open the printed `http://127.0.0.1:4174/` address. Stop the panel with Ctrl+C;
+restart it to fetch a fresh snapshot. Set `ADMIN_PORT` in your environment to
+choose another port. The panel binds only to localhost, is separate from the
+deployed app, and keeps its snapshot in memory rather than writing it to disk.
+Anyone with access to the panel on your machine can see the snapshot.
+
+The panel signs in anonymously using the same Firebase project configuration
+as the app. It does not need a service account or privileged credentials. It
+reads all session documents and their participants and rounds at startup; it
+does not read votes or other collections. Each launch incurs Firestore reads
+proportional to the data fetched. The existing Firestore rules must allow
+authenticated reads, and Anonymous Authentication must be enabled. Each launch
+creates a new anonymous Firebase Authentication user for the panel; this user
+does not join a session.
+
+Session status is the recorded open/closed state, not an online indicator.
+Last round activity is the latest round start or end timestamp, not an exact
+last visit or vote time. Participant last-seen timestamps update on joining and
+voting, not continuously. Sessions are sorted by the most recent participant
+last-seen timestamp, newest first, with missing timestamps last. Users are grouped by anonymous Firebase UID, so
+different browsers or cleared site data may appear as different people.
+This first version cannot close, reopen or delete sessions.
+
 ## Tests
 
 ```bash
 npm test
+npm run test:admin
 ```

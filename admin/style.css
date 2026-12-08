@@ -1,0 +1,14 @@
+body { margin: 0; background: #f5f6fa; color: #202432; font: 15px system-ui, sans-serif; }
+main { max-width: 1200px; margin: auto; padding: 24px; }
+h1, h2 { margin-bottom: 8px; }
+p { color: #50586b; }
+.controls { display: flex; gap: 20px; flex-wrap: wrap; margin: 24px 0; }
+label { display: grid; gap: 5px; font-weight: 600; }
+input, select { font: inherit; padding: 8px; border: 1px solid #b9bfce; border-radius: 5px; }
+input { min-width: 280px; }
+.card { background: white; border: 1px solid #dfe2e9; border-radius: 6px; margin: 10px 0; padding: 14px; overflow-wrap: anywhere; }
+.card h3 { margin: 0 0 8px; }
+.card p { margin: 5px 0; }
+.id { font-family: monospace; }
+ul { margin-bottom: 0; padding-left: 22px; }
+#error { color: #b42318; font-weight: 600; }
