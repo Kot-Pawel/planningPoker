@@ -1,8 +1,9 @@
 import * as functions from 'firebase-functions/v2'
-import * as admin from 'firebase-admin'
+import { initializeApp } from 'firebase-admin/app'
+import { FieldValue, getFirestore } from 'firebase-admin/firestore'
 
-admin.initializeApp()
-const db = admin.firestore()
+initializeApp()
+const db = getFirestore()
 
 // ---------------------------------------------------------------------------
 // Shared stats helpers (mirrors src/lib/stats.ts — kept separate to avoid
@@ -99,7 +100,7 @@ export const onSessionClose = functions.firestore.onDocumentUpdated(
 
     if (before?.state !== 'closed' && after?.state === 'closed') {
       await event.data!.after.ref.update({
-        closedAt: admin.firestore.FieldValue.serverTimestamp(),
+        closedAt: FieldValue.serverTimestamp(),
       })
     }
   },
