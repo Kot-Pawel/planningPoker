@@ -22,7 +22,11 @@ const TALK_MESSAGES = [
 interface Flash {
   msg: string
   variant: 'unanimous' | 'talk'
+  roundId: string
+  card?: string
 }
+
+const CONFETTI_COLORS = ['#fde047', '#fb7185', '#67e8f9', '#c4b5fd', '#ffffff']
 
 export default function ResultsDisplay() {
   const { currentRound, votes, session, participants } = useSession()
@@ -45,9 +49,8 @@ export default function ResultsDisplay() {
     if (allVoted && uniqueValues.size === 1) {
       shownForRoundRef.current = currentRound.roundId
       const msg = UNANIMOUS_MESSAGES[Math.floor(Math.random() * UNANIMOUS_MESSAGES.length)]
-      setFlash({ msg, variant: 'unanimous' })
-      const timer = setTimeout(() => setFlash(null), 5000)
-      return () => clearTimeout(timer)
+      setFlash({ msg, variant: 'unanimous', roundId: currentRound.roundId, card: actualVotes[0].value! })
+      return
     }
 
     // Detect spread > 2 card positions among numeric votes
@@ -63,15 +66,20 @@ export default function ResultsDisplay() {
       if (spread > 2) {
         shownForRoundRef.current = currentRound.roundId
         const msg = TALK_MESSAGES[Math.floor(Math.random() * TALK_MESSAGES.length)]
-        setFlash({ msg, variant: 'talk' })
-        const timer = setTimeout(() => setFlash(null), 5000)
-        return () => clearTimeout(timer)
+        setFlash({ msg, variant: 'talk', roundId: currentRound.roundId })
       }
     }
   }, [currentRound?.revealed, currentRound?.roundId, votes, participants, session])
 
+  useEffect(() => {
+    if (!flash) return
+    const timer = setTimeout(() => setFlash(null), 5000)
+    return () => clearTimeout(timer)
+  }, [flash])
+
   if (!currentRound?.revealed || !session) return null
 
+  const visibleFlash = flash?.roundId === currentRound.roundId ? flash : null
   const abstainedIds = new Set(
     votes.filter((v) => v.value === null).map((v) => v.userId),
   )
@@ -86,18 +94,37 @@ export default function ResultsDisplay() {
     <div className="bg-white border border-gray-200 rounded-xl p-5 space-y-5">
       <h3 className="text-sm font-medium text-gray-500 uppercase tracking-wide">Results</h3>
 
-      {/* Flash banner: unanimous or needs-talk */}
-      {flash && (
-        <div
-          className={`animate-pulse text-center text-sm font-semibold rounded-lg px-4 py-2 ${
-            flash.variant === 'unanimous'
-              ? 'text-indigo-700 bg-indigo-50 border border-indigo-200'
-              : 'text-amber-700 bg-amber-50 border border-amber-200'
-          }`}
-        >
-          {flash.msg}
-        </div>
-      )}
+      <div role="status" aria-live="polite">
+        {visibleFlash?.variant === 'unanimous' && (
+          <div className="unanimous-celebration">
+            <div className="unanimous-confetti" aria-hidden="true">
+              {Array.from({ length: 30 }, (_, index) => (
+                <span
+                  key={index}
+                  style={{
+                    left: `${(index * 37) % 100}%`,
+                    backgroundColor: CONFETTI_COLORS[index % CONFETTI_COLORS.length],
+                    animationDelay: `${(index % 10) * -0.23}s`,
+                    animationDuration: `${2.2 + (index % 4) * 0.35}s`,
+                  }}
+                />
+              ))}
+            </div>
+            <div className="unanimous-content">
+              <p className="unanimous-eyebrow">✨ The stars have aligned ✨</p>
+              <p className="unanimous-title">UNANIMOUS!</p>
+              <p className="unanimous-message">{visibleFlash.msg}</p>
+              <p className="unanimous-card-label">Everyone picked</p>
+              <div className="unanimous-card">{visibleFlash.card}</div>
+            </div>
+          </div>
+        )}
+        {visibleFlash?.variant === 'talk' && (
+          <div className="animate-pulse text-center text-sm font-semibold rounded-lg px-4 py-2 text-amber-700 bg-amber-50 border border-amber-200">
+            {visibleFlash.msg}
+          </div>
+        )}
+      </div>
 
       {/* Stats */}
       <div className="flex flex-wrap gap-6">
