@@ -9,7 +9,8 @@ A real-time planning poker app for agile estimation sessions. Free, self-hosted,
 - Everyone picks a card privately — others only see who has voted, not what they picked
 - Moderator reveals all votes at once, triggering average and median calculation
 - When everyone picks the same card, a brief celebration reveals their shared choice
-- Moderator can start a new round or edit the card set mid-session
+- Moderator can start a new round, triggering a brief announcement for everyone, or edit the card set mid-session
+- Each person can turn animations on or off; the preference is saved in their browser and defaults to their system's motion setting
 - Past rounds are visible in a collapsible history panel
 
 ## Stack

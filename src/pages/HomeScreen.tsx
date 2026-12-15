@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import { ensureAnonymousUser } from '@/lib/auth'
 import { createSession, joinSession, getSession } from '@/lib/firestore'
 import CardSetEditor from '@/components/CardSetEditor'
+import AnimationSwitch from '@/components/AnimationSwitch'
 
 const FIBONACCI_OPTIONS = ['0', '½', '1', '2', '3', '5', '8', '13', '20', '40', '100', '?']
 const FIBONACCI_VALUE_MAP: Record<string, number | null> = {
@@ -140,6 +141,9 @@ export default function HomeScreen() {
           <p className="mt-2 text-gray-500">
             Cookies make a person strong.
           </p>
+          <div className="mt-4 flex justify-center">
+            <AnimationSwitch />
+          </div>
         </div>
 
         {errorParam === 'kicked' && (
