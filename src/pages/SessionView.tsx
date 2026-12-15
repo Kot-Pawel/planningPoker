@@ -8,6 +8,8 @@ import ParticipantList from '@/components/ParticipantList'
 import VoteStatus from '@/components/VoteStatus'
 import ResultsDisplay from '@/components/ResultsDisplay'
 import RoundHistory from '@/components/RoundHistory'
+import RoundAnnouncement from '@/components/RoundAnnouncement'
+import AnimationSwitch from '@/components/AnimationSwitch'
 
 export default function SessionView() {
   const { sessionId } = useParams<{ sessionId: string }>()
@@ -186,14 +188,16 @@ function SessionViewInner({ sessionId }: { sessionId: string }) {
   const isClosed = session.state === 'closed'
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="h-screen bg-gray-50 flex flex-col">
+      {!isClosed && <RoundAnnouncement />}
       {/* Header */}
-      <header className="bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between">
+      <header className="bg-white border-b border-gray-200 px-6 py-4 flex flex-wrap gap-3 items-center justify-between">
         <div>
           <h1 className="text-xl font-bold text-gray-900">{session.sessionName}</h1>
           <p className="text-xs text-gray-400 font-mono mt-0.5">{sessionId}</p>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
+          <AnimationSwitch />
           {isClosed && (
             <span className="text-xs bg-red-100 text-red-700 rounded-full px-3 py-1 font-medium">
               Session Closed
@@ -215,7 +219,7 @@ function SessionViewInner({ sessionId }: { sessionId: string }) {
       </header>
 
       {/* Body */}
-      <div className="flex h-[calc(100vh-73px)]">
+      <div className="flex flex-1 min-h-0">
         {/* Sidebar */}
         <aside className="w-64 flex-shrink-0 border-r border-gray-200 bg-white p-4 overflow-y-auto hidden md:block">
           <ParticipantList />
